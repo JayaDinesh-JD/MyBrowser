@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.log
+
+# Local user data - not part of the source code
+downloads.json
+settings.json

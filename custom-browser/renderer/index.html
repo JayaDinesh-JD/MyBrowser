@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>MyBrowser</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <div class="titlebar">
+    <div class="tabstrip" id="tabstrip"></div>
+    <button class="new-tab-btn" id="newTabBtn" title="New tab">+</button>
+  </div>
+
+  <div class="toolbar">
+    <button class="nav-btn" id="backBtn" title="Back">&#8592;</button>
+    <button class="nav-btn" id="fwdBtn" title="Forward">&#8594;</button>
+    <button class="nav-btn" id="reloadBtn" title="Reload">&#8635;</button>
+    <form id="addressForm" class="address-form">
+      <input id="addressInput" class="address-input" type="text" placeholder="Search or enter address" autocomplete="off" />
+    </form>
+    <button class="nav-btn downloads-btn" id="downloadsBtn" title="Downloads">
+      &#8595;
+      <span class="badge" id="downloadsBadge" hidden></span>
+    </button>
+    <button class="nav-btn" id="optionsBtn" title="Options">&#9881;</button>
+  </div>
+
+  <div class="webview-container" id="webviewContainer"></div>
+
+  <aside class="downloads-panel" id="downloadsPanel">
+    <div class="downloads-header">
+      <h2>Downloads</h2>
+      <button class="close-btn" id="closeDownloadsBtn">&times;</button>
+    </div>
+    <p class="downloads-hint">Check <strong>Auto-resume</strong> on a download to have it keep retrying automatically if it fails or gets interrupted.</p>
+    <div class="downloads-list" id="downloadsList"></div>
+  </aside>
+
+  <aside class="downloads-panel" id="optionsPanel">
+    <div class="downloads-header">
+      <h2>Options</h2>
+      <button class="close-btn" id="closeOptionsBtn">&times;</button>
+    </div>
+
+    <div class="options-body">
+      <div class="option-row">
+        <label class="option-label">Default download folder</label>
+        <div class="folder-picker">
+          <span class="folder-path" id="folderPathText">—</span>
+          <button id="chooseFolderBtn">Change…</button>
+        </div>
+      </div>
+
+      <div class="option-row">
+        <label class="option-checkbox">
+          <input type="checkbox" id="askEachTimeCheck" />
+          Ask where to save each download
+        </label>
+      </div>
+
+      <div class="option-row">
+        <label class="option-checkbox">
+          <input type="checkbox" id="autoResumeDefaultCheck" />
+          Auto-resume new downloads by default
+        </label>
+        <p class="option-hint">New downloads will start with the Auto-resume checkbox already ticked. You can still turn it off per-download.</p>
+      </div>
+
+      <div class="option-row">
+        <button id="clearCompletedBtn" class="danger-btn">Clear completed downloads from list</button>
+        <p class="option-hint">This only clears the list — it does not delete the downloaded files.</p>
+      </div>
+    </div>
+  </aside>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

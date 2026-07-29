@@ -1,0 +1,36 @@
+{
+  "name": "custom-chromium-browser",
+  "version": "1.0.0",
+  "description": "A Chromium-based desktop browser with resumable, checkbox-controlled downloads",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.yourname.mybrowser",
+    "productName": "MyBrowser",
+    "files": [
+      "main.js",
+      "preload.js",
+      "downloadManager.js",
+      "renderer/**/*",
+      "build/**/*"
+    ],
+    "win": {
+      "target": ["nsis"],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
