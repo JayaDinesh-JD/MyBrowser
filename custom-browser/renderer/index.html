@@ -19,11 +19,29 @@
     <form id="addressForm" class="address-form">
       <input id="addressInput" class="address-input" type="text" placeholder="Search or enter address" autocomplete="off" />
     </form>
+    <button class="nav-btn" id="starBtn" title="Bookmark this page">&#9734;</button>
     <button class="nav-btn downloads-btn" id="downloadsBtn" title="Downloads">
       &#8595;
       <span class="badge" id="downloadsBadge" hidden></span>
     </button>
-    <button class="nav-btn" id="optionsBtn" title="Options">&#9881;</button>
+    <button class="nav-btn" id="menuBtn" title="Menu">&#9776;</button>
+  </div>
+
+  <div class="bookmarks-bar" id="bookmarksBar"></div>
+
+  <div class="bookmark-popover" id="bookmarkPopover" hidden>
+    <div class="option-row">
+      <label class="option-label">Name</label>
+      <input type="text" id="bookmarkTitleInput" class="folder-path-input" />
+    </div>
+    <div class="option-row">
+      <label class="option-label">Save in</label>
+      <select id="bookmarkFolderSelect" class="folder-path-input"></select>
+    </div>
+    <div class="popover-actions">
+      <button id="bookmarkCancelBtn">Cancel</button>
+      <button id="bookmarkSaveBtn" class="primary-btn">Save</button>
+    </div>
   </div>
 
   <div class="webview-container" id="webviewContainer"></div>
@@ -37,39 +55,117 @@
     <div class="downloads-list" id="downloadsList"></div>
   </aside>
 
-  <aside class="downloads-panel" id="optionsPanel">
+  <aside class="downloads-panel" id="menuPanel">
     <div class="downloads-header">
-      <h2>Options</h2>
-      <button class="close-btn" id="closeOptionsBtn">&times;</button>
+      <h2>Menu</h2>
+      <button class="close-btn" id="closeMenuBtn">&times;</button>
     </div>
 
-    <div class="options-body">
-      <div class="option-row">
-        <label class="option-label">Default download folder</label>
-        <div class="folder-picker">
-          <span class="folder-path" id="folderPathText">—</span>
-          <button id="chooseFolderBtn">Change…</button>
+    <div class="menu-tabs">
+      <button class="menu-tab active" data-section="history">History</button>
+      <button class="menu-tab" data-section="bookmarks">Bookmarks</button>
+      <button class="menu-tab" data-section="settings">Settings</button>
+      <button class="menu-tab" data-section="themes">Themes</button>
+      <button class="menu-tab" data-section="profile">Profile</button>
+      <button class="menu-tab" data-section="about">About</button>
+    </div>
+
+    <!-- History -->
+    <div class="menu-section active" id="section-history">
+      <div class="section-toolbar">
+        <button id="clearHistoryBtn" class="danger-btn">Clear all history</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+
+    <!-- Bookmarks -->
+    <div class="menu-section" id="section-bookmarks">
+      <div class="section-toolbar">
+        <button id="newFolderBtn">+ New folder</button>
+      </div>
+      <div class="bookmarks-tree" id="bookmarksTree"></div>
+    </div>
+
+    <!-- Settings -->
+    <div class="menu-section" id="section-settings">
+      <div class="options-body">
+        <div class="option-row">
+          <label class="option-label">Default download folder</label>
+          <div class="folder-picker">
+            <span class="folder-path" id="folderPathText">—</span>
+            <button id="chooseFolderBtn">Change…</button>
+          </div>
+        </div>
+
+        <div class="option-row">
+          <label class="option-checkbox">
+            <input type="checkbox" id="askEachTimeCheck" />
+            Ask where to save each download
+          </label>
+        </div>
+
+        <div class="option-row">
+          <label class="option-checkbox">
+            <input type="checkbox" id="autoResumeDefaultCheck" />
+            Auto-resume new downloads by default
+          </label>
+          <p class="option-hint">New downloads will start with the Auto-resume checkbox already ticked. You can still turn it off per-download.</p>
+        </div>
+
+        <div class="option-row">
+          <button id="clearCompletedBtn" class="danger-btn">Clear completed downloads from list</button>
+          <p class="option-hint">This only clears the list — it does not delete the downloaded files.</p>
         </div>
       </div>
+    </div>
 
-      <div class="option-row">
-        <label class="option-checkbox">
-          <input type="checkbox" id="askEachTimeCheck" />
-          Ask where to save each download
-        </label>
+    <!-- Themes -->
+    <div class="menu-section" id="section-themes">
+      <div class="options-body">
+        <div class="theme-option" data-theme="dark">
+          <div class="theme-swatch theme-swatch-dark"></div>
+          <span>Dark</span>
+        </div>
+        <div class="theme-option" data-theme="light">
+          <div class="theme-swatch theme-swatch-light"></div>
+          <span>Light</span>
+        </div>
+        <div class="theme-option" data-theme="midnight">
+          <div class="theme-swatch theme-swatch-midnight"></div>
+          <span>Midnight Blue</span>
+        </div>
       </div>
+    </div>
 
-      <div class="option-row">
-        <label class="option-checkbox">
-          <input type="checkbox" id="autoResumeDefaultCheck" />
-          Auto-resume new downloads by default
-        </label>
-        <p class="option-hint">New downloads will start with the Auto-resume checkbox already ticked. You can still turn it off per-download.</p>
+    <!-- Profile -->
+    <div class="menu-section" id="section-profile">
+      <div class="options-body">
+        <div id="profileSignedOut">
+          <p class="option-hint">Sign in to sync your bookmarks across devices.</p>
+          <button id="signInBtn" class="primary-btn">Sign in with Google</button>
+          <p class="option-hint" id="authErrorText"></p>
+        </div>
+        <div id="profileSignedIn" hidden>
+          <div class="profile-card">
+            <img id="profileAvatar" class="profile-avatar" src="" alt="" />
+            <div>
+              <div class="profile-name" id="profileName"></div>
+              <div class="profile-email" id="profileEmail"></div>
+            </div>
+          </div>
+          <button id="syncNowBtn">Sync now</button>
+          <button id="signOutBtn" class="danger-btn">Sign out</button>
+          <p class="option-hint" id="syncStatusText"></p>
+        </div>
       </div>
+    </div>
 
-      <div class="option-row">
-        <button id="clearCompletedBtn" class="danger-btn">Clear completed downloads from list</button>
-        <p class="option-hint">This only clears the list — it does not delete the downloaded files.</p>
+    <!-- About -->
+    <div class="menu-section" id="section-about">
+      <div class="options-body about-body">
+        <h3 id="aboutAppName">MyBrowser</h3>
+        <p id="aboutVersion" class="option-hint">Version —</p>
+        <p class="option-hint">A personal Chromium-based browser built with Electron, featuring tabbed browsing and a resumable download manager.</p>
       </div>
     </div>
   </aside>

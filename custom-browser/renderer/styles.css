@@ -147,7 +147,7 @@ html, body {
 .webview-container {
   position: relative;
   width: 100%;
-  height: calc(100% - 82px);
+  height: calc(100% - 110px);
 }
 
 webview {
@@ -163,10 +163,10 @@ webview.active { display: flex; }
 
 .downloads-panel {
   position: fixed;
-  top: 82px;
+  top: 110px;
   right: -360px;
   width: 340px;
-  height: calc(100% - 82px);
+  height: calc(100% - 110px);
   background: var(--bg-chrome-2);
   border-left: 1px solid var(--border);
   transition: right 0.18s ease;
@@ -362,4 +362,296 @@ webview.active { display: flex; }
   color: var(--text-dim);
   margin: 6px 0 0 0;
   line-height: 1.5;
+}
+
+/* ---------- Menu tabs ---------- */
+
+.menu-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+}
+
+.menu-tab {
+  flex: 1;
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 11.5px;
+  padding: 10px 4px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+.menu-tab:hover { color: var(--text); }
+.menu-tab.active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.menu-section {
+  display: none;
+  flex: 1;
+  overflow-y: auto;
+  flex-direction: column;
+}
+.menu-section.active { display: flex; }
+
+.section-toolbar {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ---------- History ---------- */
+
+.history-list {
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.history-item {
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-bottom: 2px;
+}
+.history-item:hover { background: var(--bg-active-tab); }
+
+.history-title {
+  font-size: 12px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-meta {
+  font-size: 10.5px;
+  color: var(--text-dim);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.history-url {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Themes ---------- */
+
+.theme-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-bottom: 8px;
+  border: 1px solid var(--border);
+}
+.theme-option:hover { background: var(--bg-active-tab); }
+.theme-option.selected { border-color: var(--accent); }
+
+.theme-swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+.theme-swatch-dark { background: linear-gradient(135deg, #202225 50%, #4f8cff 50%); }
+.theme-swatch-light { background: linear-gradient(135deg, #f4f5f7 50%, #3366ff 50%); }
+.theme-swatch-midnight { background: linear-gradient(135deg, #0d1b2e 50%, #5da8ff 50%); }
+
+/* ---------- About ---------- */
+
+.about-body h3 {
+  margin: 0 0 4px 0;
+  font-size: 16px;
+}
+
+/* ---------- Theme variants ---------- */
+
+body.theme-light {
+  --bg-chrome: #f4f5f7;
+  --bg-chrome-2: #e8e9ec;
+  --bg-active-tab: #ffffff;
+  --text: #202225;
+  --text-dim: #6b6f76;
+  --accent: #3366ff;
+  --border: #d7d9dd;
+}
+
+body.theme-midnight {
+  --bg-chrome: #0d1b2e;
+  --bg-chrome-2: #13233b;
+  --bg-active-tab: #1b3350;
+  --text: #e7edf5;
+  --text-dim: #7f97b3;
+  --accent: #5da8ff;
+  --border: #24405e;
+}
+
+/* ---------- Bookmarks bar ---------- */
+
+.bookmarks-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  background: var(--bg-active-tab);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.bookmark-chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.bookmark-chip:hover { background: var(--bg-chrome-2); }
+
+/* ---------- Add-bookmark popover ---------- */
+
+.bookmark-popover {
+  position: absolute;
+  top: 86px;
+  right: 90px;
+  width: 260px;
+  background: var(--bg-chrome-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  z-index: 60;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+}
+
+.folder-path-input {
+  width: 100%;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-chrome);
+  color: var(--text);
+  padding: 0 8px;
+  font-size: 12px;
+  outline: none;
+}
+.folder-path-input:focus { border-color: var(--accent); }
+
+.popover-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.popover-actions button,
+.primary-btn {
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  background: var(--bg-active-tab);
+  color: var(--text);
+}
+.primary-btn {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* ---------- Bookmarks tree (in menu) ---------- */
+
+.bookmarks-tree {
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.bookmark-folder-block {
+  margin-bottom: 14px;
+}
+
+.bookmark-folder-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-dim);
+  padding: 4px 6px;
+}
+
+.bookmark-folder-title button {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 11px;
+}
+.bookmark-folder-title button:hover { color: var(--danger); }
+
+.bookmark-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.bookmark-row:hover { background: var(--bg-active-tab); }
+
+.bookmark-row-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.bookmark-remove-btn {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 0 4px;
+}
+.bookmark-remove-btn:hover { color: var(--danger); }
+
+/* ---------- Profile ---------- */
+
+.profile-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.profile-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--bg-chrome);
+  object-fit: cover;
+}
+
+.profile-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.profile-email {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+#profileSignedIn button {
+  margin-right: 8px;
 }

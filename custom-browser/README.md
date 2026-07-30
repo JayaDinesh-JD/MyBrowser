@@ -46,6 +46,22 @@ you'd install.
 > Replace `build/icon.ico` with your own icon before building if you want a
 > custom app icon (256x256 `.ico` recommended).
 
+## Bookmarks
+
+Click the star (☆) next to the address bar to bookmark the current page —
+you'll be asked for a name and whether to save it to the **Bookmarks bar**
+(shown under the toolbar) or into a folder. Manage folders and see every
+bookmark under ☰ Menu → **Bookmarks**.
+
+## Profile & cross-device sync
+
+☰ Menu → **Profile** lets you sign in with Google and sync your bookmarks
+across devices. This needs a small backend server — see the separate
+`custom-browser-backend` folder and its README for setup (Google Cloud
+Console steps, running it locally, and deploying it so sync works from
+more than one PC). Until that's set up, everything else in the app works
+exactly the same without signing in.
+
 ## How the auto-resume checkbox works
 
 - Every download you start appears in the **Downloads** panel (the down-arrow
