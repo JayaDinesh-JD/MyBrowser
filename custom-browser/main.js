@@ -2,10 +2,19 @@ const { app, BrowserWindow, session, ipcMain, shell, dialog } = require('electro
 const path = require('path');
 const DownloadManager = require('./downloadManager');
 const SettingsManager = require('./settingsManager');
+const HistoryManager = require('./historyManager');
+const BookmarkManager = require('./bookmarkManager');
+const AuthManager = require('./authManager');
+const SyncManager = require('./syncManager');
 
 let mainWindow;
 let downloadManager;
 let settingsManager;
+let historyManager;
+let bookmarkManager;
+let authManager;
+let syncManager;
+let browserTabsSession;
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -26,14 +35,18 @@ function createWindow() {
   mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
 
   settingsManager = new SettingsManager(app.getPath('userData'), app.getPath('downloads'));
+  historyManager = new HistoryManager(app.getPath('userData'));
+  bookmarkManager = new BookmarkManager(app.getPath('userData'));
+  authManager = new AuthManager(app.getPath('userData'));
+  syncManager = new SyncManager(bookmarkManager, authManager);
   downloadManager = new DownloadManager(app.getPath('userData'), settingsManager);
   downloadManager.setMainWindow(mainWindow);
   downloadManager.attachSession(session.defaultSession);
 
-  // If any <webview> tabs use a partitioned session, attach those too.
-  session.fromPartition('persist:browsertabs').then((s) => {
-    downloadManager.attachSession(s);
-  }).catch(() => {});
+  // <webview> tabs use this partitioned session - attach downloads and keep
+  // a reference so Settings > Clear browsing data can clear it too.
+  browserTabsSession = session.fromPartition('persist:browsertabs');
+  downloadManager.attachSession(browserTabsSession);
 
   mainWindow.on('closed', () => {
     mainWindow = null;
@@ -77,6 +90,63 @@ ipcMain.handle('settings:chooseFolder', async () => {
   const dir = result.filePaths[0];
   settingsManager.set({ defaultDownloadDir: dir });
   return dir;
+});
+
+// ---------- IPC: history ----------
+
+ipcMain.on('history:add', (e, entry) => historyManager.add(entry));
+ipcMain.handle('history:getAll', () => historyManager.getAll());
+ipcMain.on('history:clear', () => historyManager.clear());
+
+ipcMain.handle('browsing:clearData', async (e, opts) => {
+  try {
+    const storages = [];
+    if (opts.cookies) storages.push('cookies');
+    if (opts.siteData) {
+      storages.push('localstorage', 'indexdb', 'websql', 'serviceworkers', 'cachestorage', 'shadercache', 'filesystem', 'appcache');
+    }
+    if (storages.length > 0) {
+      await browserTabsSession.clearStorageData({ storages });
+    }
+    if (opts.cache) {
+      await browserTabsSession.clearCache();
+    }
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+// ---------- IPC: bookmarks ----------
+
+ipcMain.handle('bookmarks:getAll', () => bookmarkManager.getAll());
+ipcMain.handle('bookmarks:addFolder', (e, name) => bookmarkManager.addFolder(name));
+ipcMain.on('bookmarks:removeFolder', (e, id) => bookmarkManager.removeFolder(id));
+ipcMain.handle('bookmarks:add', (e, data) => bookmarkManager.add(data));
+ipcMain.on('bookmarks:remove', (e, id) => bookmarkManager.remove(id));
+
+// ---------- IPC: auth + sync ----------
+
+ipcMain.handle('auth:getSession', () => authManager.getSession());
+ipcMain.handle('auth:signIn', async () => {
+  try {
+    const authSession = await authManager.signInWithGoogle();
+    return { ok: true, session: authSession };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+ipcMain.handle('auth:signOut', () => {
+  authManager.signOut();
+  return true;
+});
+ipcMain.handle('sync:now', async () => {
+  try {
+    const merged = await syncManager.syncNow();
+    return { ok: true, data: merged };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
 });
 
 // ---------- IPC: window/nav helpers ----------

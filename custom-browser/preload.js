@@ -22,6 +22,34 @@ contextBridge.exposeInMainWorld('settingsAPI', {
   chooseFolder: () => ipcRenderer.invoke('settings:chooseFolder')
 });
 
+contextBridge.exposeInMainWorld('historyAPI', {
+  add: (entry) => ipcRenderer.send('history:add', entry),
+  getAll: () => ipcRenderer.invoke('history:getAll'),
+  clear: () => ipcRenderer.send('history:clear')
+});
+
+contextBridge.exposeInMainWorld('browsingAPI', {
+  clearData: (opts) => ipcRenderer.invoke('browsing:clearData', opts)
+});
+
+contextBridge.exposeInMainWorld('bookmarksAPI', {
+  getAll: () => ipcRenderer.invoke('bookmarks:getAll'),
+  addFolder: (name) => ipcRenderer.invoke('bookmarks:addFolder', name),
+  removeFolder: (id) => ipcRenderer.send('bookmarks:removeFolder', id),
+  add: (data) => ipcRenderer.invoke('bookmarks:add', data),
+  remove: (id) => ipcRenderer.send('bookmarks:remove', id)
+});
+
+contextBridge.exposeInMainWorld('authAPI', {
+  getSession: () => ipcRenderer.invoke('auth:getSession'),
+  signIn: () => ipcRenderer.invoke('auth:signIn'),
+  signOut: () => ipcRenderer.invoke('auth:signOut')
+});
+
+contextBridge.exposeInMainWorld('syncAPI', {
+  now: () => ipcRenderer.invoke('sync:now')
+});
+
 contextBridge.exposeInMainWorld('appAPI', {
   getVersion: () => ipcRenderer.invoke('app:getVersion')
 });
