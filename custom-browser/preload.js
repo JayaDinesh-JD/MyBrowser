@@ -28,10 +28,6 @@ contextBridge.exposeInMainWorld('historyAPI', {
   clear: () => ipcRenderer.send('history:clear')
 });
 
-contextBridge.exposeInMainWorld('browsingAPI', {
-  clearData: (opts) => ipcRenderer.invoke('browsing:clearData', opts)
-});
-
 contextBridge.exposeInMainWorld('bookmarksAPI', {
   getAll: () => ipcRenderer.invoke('bookmarks:getAll'),
   addFolder: (name) => ipcRenderer.invoke('bookmarks:addFolder', name),

@@ -400,19 +400,6 @@ webview.active { display: flex; }
   border-bottom: 1px solid var(--border);
 }
 
-.clear-browsing-data {
-  border-top: 1px solid var(--border);
-  padding: 14px;
-  margin-top: auto;
-}
-
-.section-heading {
-  font-size: 12px;
-  font-weight: 600;
-  margin: 0 0 10px 0;
-  color: var(--text);
-}
-
 /* ---------- History ---------- */
 
 .history-list {

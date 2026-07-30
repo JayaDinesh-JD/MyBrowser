@@ -10,7 +10,8 @@ class SettingsManager {
     this.data = {
       defaultDownloadDir: defaultDownloadsDir,
       askEachTime: true,
-      autoResumeDefault: false
+      autoResumeDefault: false,
+      theme: 'dark'
     };
     this._load();
   }

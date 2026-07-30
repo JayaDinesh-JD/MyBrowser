@@ -21,11 +21,6 @@ const autoResumeDefaultCheck = document.getElementById('autoResumeDefaultCheck')
 const clearCompletedBtn = document.getElementById('clearCompletedBtn');
 const historyList = document.getElementById('historyList');
 const clearHistoryBtn = document.getElementById('clearHistoryBtn');
-const clearCookiesCheck = document.getElementById('clearCookiesCheck');
-const clearCacheCheck = document.getElementById('clearCacheCheck');
-const clearSiteDataCheck = document.getElementById('clearSiteDataCheck');
-const clearBrowsingDataBtn = document.getElementById('clearBrowsingDataBtn');
-const clearBrowsingStatusText = document.getElementById('clearBrowsingStatusText');
 const aboutVersion = document.getElementById('aboutVersion');
 const starBtn = document.getElementById('starBtn');
 const bookmarksBar = document.getElementById('bookmarksBar');
@@ -355,18 +350,6 @@ async function refreshHistory() {
 clearHistoryBtn.addEventListener('click', () => {
   window.historyAPI.clear();
   refreshHistory();
-});
-
-clearBrowsingDataBtn.addEventListener('click', async () => {
-  clearBrowsingStatusText.textContent = 'Clearing…';
-  const result = await window.browsingAPI.clearData({
-    cookies: clearCookiesCheck.checked,
-    cache: clearCacheCheck.checked,
-    siteData: clearSiteDataCheck.checked
-  });
-  clearBrowsingStatusText.textContent = result.ok
-    ? 'Done.'
-    : `Failed: ${result.error}`;
 });
 
 // ---- Themes section ----
