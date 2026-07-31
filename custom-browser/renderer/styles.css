@@ -1,13 +1,20 @@
 :root {
-  --bg-chrome: #202225;
-  --bg-chrome-2: #26282c;
-  --bg-active-tab: #35373b;
-  --text: #e7e8ea;
-  --text-dim: #9a9da3;
-  --accent: #4f8cff;
-  --border: #3a3c40;
-  --danger: #e0575b;
-  --ok: #48b774;
+  --bg-chrome: #16171c;
+  --bg-chrome-2: #1e2027;
+  --bg-active-tab: #262a33;
+  --bg-hover: #2c303a;
+  --text: #edeef2;
+  --text-dim: #9599a6;
+  --accent: #7c6cff;
+  --accent-hover: #8f80ff;
+  --accent-text: #ffffff;
+  --border: #2b2e36;
+  --danger: #f0575c;
+  --ok: #3ecf8e;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 * { box-sizing: border-box; }
@@ -23,6 +30,18 @@ html, body {
   user-select: none;
 }
 
+button {
+  font-family: inherit;
+  transition: background-color 0.15s var(--ease), color 0.15s var(--ease),
+    border-color 0.15s var(--ease), transform 0.08s var(--ease), opacity 0.15s var(--ease);
+}
+button:active { transform: scale(0.96); }
+
+input, select {
+  font-family: inherit;
+  transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+
 /* ---------- Tab strip ---------- */
 
 .titlebar {
@@ -36,7 +55,7 @@ html, body {
 
 .tabstrip {
   display: flex;
-  gap: 2px;
+  gap: 3px;
   flex: 1;
   overflow-x: auto;
   -webkit-app-region: no-drag;
@@ -45,21 +64,34 @@ html, body {
 .tab {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   min-width: 140px;
   max-width: 220px;
   height: 32px;
   padding: 0 10px;
-  border-radius: 8px 8px 0 0;
-  background: var(--bg-chrome-2);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: transparent;
   color: var(--text-dim);
   cursor: pointer;
   white-space: nowrap;
+  position: relative;
+  transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
 }
+.tab:hover { background: var(--bg-chrome-2); color: var(--text); }
 
 .tab.active {
   background: var(--bg-active-tab);
   color: var(--text);
+}
+.tab.active::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--accent);
 }
 
 .tab .tab-title {
@@ -70,11 +102,12 @@ html, body {
 }
 
 .tab .tab-close {
-  opacity: 0.6;
-  border-radius: 4px;
-  padding: 0 4px;
+  opacity: 0.55;
+  border-radius: var(--radius-sm);
+  padding: 1px 5px;
+  transition: opacity 0.15s var(--ease), background-color 0.15s var(--ease);
 }
-.tab .tab-close:hover { opacity: 1; background: rgba(255,255,255,0.1); }
+.tab .tab-close:hover { opacity: 1; background: rgba(255,255,255,0.12); }
 
 .new-tab-btn {
   -webkit-app-region: no-drag;
@@ -82,64 +115,66 @@ html, body {
   height: 28px;
   margin-left: 4px;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-dim);
-  font-size: 16px;
+  font-size: 17px;
   cursor: pointer;
+  transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
 }
-.new-tab-btn:hover { background: var(--bg-chrome-2); color: var(--text); }
+.new-tab-btn:hover { background: var(--bg-hover); color: var(--text); }
 
 /* ---------- Toolbar ---------- */
 
 .toolbar {
   display: flex;
   align-items: center;
-  gap: 6px;
-  height: 42px;
-  padding: 0 8px;
+  gap: 4px;
+  height: 44px;
+  padding: 0 10px;
   background: var(--bg-active-tab);
   border-bottom: 1px solid var(--border);
 }
 
 .nav-btn {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text);
   font-size: 15px;
   cursor: pointer;
   position: relative;
 }
-.nav-btn:hover { background: rgba(255,255,255,0.08); }
-.nav-btn:disabled { color: var(--text-dim); cursor: default; }
+.nav-btn:hover { background: var(--bg-hover); }
+.nav-btn:disabled { color: var(--text-dim); cursor: default; opacity: 0.5; }
 .nav-btn:disabled:hover { background: transparent; }
 
-.address-form { flex: 1; }
+.address-form { flex: 1; margin: 0 4px; }
 
 .address-input {
   width: 100%;
-  height: 30px;
-  border-radius: 15px;
+  height: 32px;
+  border-radius: 16px;
   border: 1px solid var(--border);
   background: var(--bg-chrome);
   color: var(--text);
-  padding: 0 14px;
+  padding: 0 15px;
   font-size: 13px;
   outline: none;
 }
-.address-input:focus { border-color: var(--accent); }
+.address-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124, 108, 255, 0.18); }
 
 .badge {
   position: absolute;
-  top: 2px;
-  right: 2px;
+  top: 3px;
+  right: 3px;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: var(--accent);
+  box-shadow: 0 0 0 2px var(--bg-active-tab);
 }
 
 /* ---------- Web content ---------- */
@@ -147,7 +182,7 @@ html, body {
 .webview-container {
   position: relative;
   width: 100%;
-  height: calc(100% - 110px);
+  height: calc(100% - 112px);
 }
 
 webview {
@@ -163,16 +198,17 @@ webview.active { display: flex; }
 
 .downloads-panel {
   position: fixed;
-  top: 110px;
+  top: 112px;
   right: -360px;
   width: 340px;
-  height: calc(100% - 110px);
+  height: calc(100% - 112px);
   background: var(--bg-chrome-2);
   border-left: 1px solid var(--border);
-  transition: right 0.18s ease;
+  transition: right 0.2s var(--ease);
   display: flex;
   flex-direction: column;
   z-index: 50;
+  box-shadow: -8px 0 24px rgba(0,0,0,0.25);
 }
 .downloads-panel.open { right: 0; }
 
@@ -180,7 +216,7 @@ webview.active { display: flex; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 14px;
+  padding: 14px;
   border-bottom: 1px solid var(--border);
 }
 .downloads-header h2 { font-size: 14px; margin: 0; font-weight: 600; }
@@ -191,8 +227,12 @@ webview.active { display: flex; }
   color: var(--text-dim);
   font-size: 18px;
   cursor: pointer;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
 }
-.close-btn:hover { color: var(--text); }
+.close-btn:hover { color: var(--text); background: var(--bg-hover); }
 
 .downloads-hint {
   font-size: 11.5px;
@@ -206,16 +246,18 @@ webview.active { display: flex; }
 .downloads-list {
   flex: 1;
   overflow-y: auto;
-  padding: 8px;
+  padding: 10px;
 }
 
 .download-item {
   background: var(--bg-chrome);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  padding: 12px 13px;
   margin-bottom: 8px;
+  transition: border-color 0.15s var(--ease);
 }
+.download-item:hover { border-color: var(--bg-hover); }
 
 .dl-name {
   font-size: 12.5px;
@@ -231,7 +273,7 @@ webview.active { display: flex; }
   color: var(--text-dim);
   display: flex;
   justify-content: space-between;
-  margin-bottom: 6px;
+  margin-bottom: 7px;
 }
 
 .dl-state-completed { color: var(--ok); }
@@ -243,13 +285,14 @@ webview.active { display: flex; }
   background: var(--border);
   border-radius: 3px;
   overflow: hidden;
-  margin-bottom: 8px;
+  margin-bottom: 9px;
 }
 .progress-fill {
   height: 100%;
   background: var(--accent);
   width: 0%;
-  transition: width 0.15s linear;
+  border-radius: 3px;
+  transition: width 0.2s var(--ease);
 }
 
 .dl-actions {
@@ -264,12 +307,12 @@ webview.active { display: flex; }
   border: none;
   background: var(--bg-active-tab);
   color: var(--text);
-  border-radius: 5px;
-  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  padding: 4px 9px;
   font-size: 11px;
   cursor: pointer;
 }
-.dl-buttons button:hover { background: var(--border); }
+.dl-buttons button:hover { background: var(--bg-hover); }
 
 .dl-autoresume {
   display: flex;
@@ -279,7 +322,7 @@ webview.active { display: flex; }
   color: var(--text-dim);
   cursor: pointer;
 }
-.dl-autoresume input { cursor: pointer; }
+.dl-autoresume input { cursor: pointer; accent-color: var(--accent); }
 
 .downloads-empty {
   color: var(--text-dim);
@@ -292,10 +335,10 @@ webview.active { display: flex; }
   color: var(--accent);
 }
 
-/* ---------- Options panel ---------- */
+/* ---------- Options body ---------- */
 
 .options-body {
-  padding: 14px;
+  padding: 16px 14px;
   overflow-y: auto;
 }
 
@@ -317,7 +360,7 @@ webview.active { display: flex; }
   gap: 8px;
   background: var(--bg-chrome);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   padding: 6px 8px;
 }
 
@@ -335,18 +378,19 @@ webview.active { display: flex; }
   border: none;
   background: var(--bg-active-tab);
   color: var(--text);
-  border-radius: 5px;
-  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  padding: 5px 11px;
   font-size: 11px;
   cursor: pointer;
   white-space: nowrap;
 }
 .folder-picker button:hover,
-#clearCompletedBtn:hover { background: var(--border); }
+#clearCompletedBtn:hover { background: var(--bg-hover); }
 
 .danger-btn {
   color: var(--danger) !important;
 }
+.danger-btn:hover { background: rgba(240, 87, 92, 0.12) !important; }
 
 .option-checkbox {
   display: flex;
@@ -356,6 +400,7 @@ webview.active { display: flex; }
   color: var(--text);
   cursor: pointer;
 }
+.option-checkbox input { accent-color: var(--accent); cursor: pointer; }
 
 .option-hint {
   font-size: 11px;
@@ -369,6 +414,7 @@ webview.active { display: flex; }
 .menu-tabs {
   display: flex;
   border-bottom: 1px solid var(--border);
+  padding: 0 4px;
 }
 
 .menu-tab {
@@ -377,9 +423,10 @@ webview.active { display: flex; }
   border: none;
   color: var(--text-dim);
   font-size: 11.5px;
-  padding: 10px 4px;
+  padding: 11px 4px;
   cursor: pointer;
   border-bottom: 2px solid transparent;
+  transition: color 0.15s var(--ease), border-color 0.15s var(--ease);
 }
 .menu-tab:hover { color: var(--text); }
 .menu-tab.active {
@@ -400,6 +447,19 @@ webview.active { display: flex; }
   border-bottom: 1px solid var(--border);
 }
 
+.clear-browsing-data {
+  border-top: 1px solid var(--border);
+  padding: 16px 14px;
+  margin-top: auto;
+}
+
+.section-heading {
+  font-size: 12px;
+  font-weight: 600;
+  margin: 0 0 10px 0;
+  color: var(--text);
+}
+
 /* ---------- History ---------- */
 
 .history-list {
@@ -408,10 +468,11 @@ webview.active { display: flex; }
 }
 
 .history-item {
-  padding: 8px 10px;
-  border-radius: 6px;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   margin-bottom: 2px;
+  transition: background-color 0.15s var(--ease);
 }
 .history-item:hover { background: var(--bg-active-tab); }
 
@@ -438,56 +499,105 @@ webview.active { display: flex; }
 
 /* ---------- Themes ---------- */
 
-.theme-option {
+.theme-mode-toggle {
+  display: flex;
+  gap: 6px;
+  background: var(--bg-chrome);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 4px;
+  margin-bottom: 18px;
+}
+
+.theme-mode-btn {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  border-radius: var(--radius-sm);
+  padding: 8px 0;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.theme-mode-btn:hover { color: var(--text); }
+.theme-mode-btn.active {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.theme-swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.theme-swatch-circle {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid transparent;
+  box-shadow: 0 0 0 1px var(--border);
+  position: relative;
+  transition: box-shadow 0.15s var(--ease), transform 0.1s var(--ease);
+}
+.theme-swatch-circle:hover { transform: scale(1.06); }
+.theme-swatch-circle.selected {
+  box-shadow: 0 0 0 2px var(--bg-chrome-2), 0 0 0 4px var(--accent);
+}
+.theme-swatch-circle .swatch-check {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 16px;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  opacity: 0;
+}
+.theme-swatch-circle.selected .swatch-check { opacity: 1; }
+
+.swatch-label {
+  display: block;
+  font-size: 9.5px;
+  text-align: center;
+  color: var(--text-dim);
+  margin-top: 4px;
+  width: 46px;
+}
+
+.custom-color-row {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+
+.custom-color-picker {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px;
-  border-radius: 8px;
-  cursor: pointer;
-  margin-bottom: 8px;
-  border: 1px solid var(--border);
 }
-.theme-option:hover { background: var(--bg-active-tab); }
-.theme-option.selected { border-color: var(--accent); }
 
-.theme-swatch {
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
+input[type="color"]#customColorInput {
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  flex-shrink: 0;
 }
-.theme-swatch-dark { background: linear-gradient(135deg, #202225 50%, #4f8cff 50%); }
-.theme-swatch-light { background: linear-gradient(135deg, #f4f5f7 50%, #3366ff 50%); }
-.theme-swatch-midnight { background: linear-gradient(135deg, #0d1b2e 50%, #5da8ff 50%); }
+input[type="color"]#customColorInput::-webkit-color-swatch-wrapper { padding: 0; border-radius: 50%; }
+input[type="color"]#customColorInput::-webkit-color-swatch { border: none; border-radius: 50%; }
 
 /* ---------- About ---------- */
 
 .about-body h3 {
   margin: 0 0 4px 0;
   font-size: 16px;
-}
-
-/* ---------- Theme variants ---------- */
-
-body.theme-light {
-  --bg-chrome: #f4f5f7;
-  --bg-chrome-2: #e8e9ec;
-  --bg-active-tab: #ffffff;
-  --text: #202225;
-  --text-dim: #6b6f76;
-  --accent: #3366ff;
-  --border: #d7d9dd;
-}
-
-body.theme-midnight {
-  --bg-chrome: #0d1b2e;
-  --bg-chrome-2: #13233b;
-  --bg-active-tab: #1b3350;
-  --text: #e7edf5;
-  --text-dim: #7f97b3;
-  --accent: #5da8ff;
-  --border: #24405e;
 }
 
 /* ---------- Bookmarks bar ---------- */
@@ -508,14 +618,15 @@ body.theme-midnight {
   display: flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 9px;
-  border-radius: 5px;
+  padding: 3px 10px;
+  border-radius: var(--radius-sm);
   font-size: 11.5px;
   color: var(--text);
   cursor: pointer;
   white-space: nowrap;
+  transition: background-color 0.15s var(--ease);
 }
-.bookmark-chip:hover { background: var(--bg-chrome-2); }
+.bookmark-chip:hover { background: var(--bg-hover); }
 
 /* ---------- Add-bookmark popover ---------- */
 
@@ -526,46 +637,49 @@ body.theme-midnight {
   width: 260px;
   background: var(--bg-chrome-2);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   padding: 14px;
   z-index: 60;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.35);
 }
 
 .folder-path-input {
   width: 100%;
-  height: 28px;
-  border-radius: 6px;
+  height: 30px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-chrome);
   color: var(--text);
-  padding: 0 8px;
+  padding: 0 9px;
   font-size: 12px;
   outline: none;
 }
-.folder-path-input:focus { border-color: var(--accent); }
+.folder-path-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124, 108, 255, 0.18); }
 
 .popover-actions {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  margin-top: 4px;
+  margin-top: 6px;
 }
 
 .popover-actions button,
 .primary-btn {
   border: none;
-  border-radius: 6px;
-  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  padding: 7px 14px;
   font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
   background: var(--bg-active-tab);
   color: var(--text);
 }
+.popover-actions button:hover { background: var(--bg-hover); }
 .primary-btn {
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-text);
 }
+.primary-btn:hover { background: var(--accent-hover); }
 
 /* ---------- Bookmarks tree (in menu) ---------- */
 
@@ -601,10 +715,11 @@ body.theme-midnight {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 6px 8px;
-  border-radius: 6px;
+  padding: 7px 9px;
+  border-radius: var(--radius-sm);
   font-size: 12px;
   cursor: pointer;
+  transition: background-color 0.15s var(--ease);
 }
 .bookmark-row:hover { background: var(--bg-active-tab); }
 
@@ -635,11 +750,12 @@ body.theme-midnight {
 }
 
 .profile-avatar {
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   background: var(--bg-chrome);
   object-fit: cover;
+  border: 2px solid var(--border);
 }
 
 .profile-name {

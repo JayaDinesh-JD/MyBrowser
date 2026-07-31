@@ -76,6 +76,32 @@
         <button id="clearHistoryBtn" class="danger-btn">Clear all history</button>
       </div>
       <div class="history-list" id="historyList"></div>
+
+      <div class="clear-browsing-data">
+        <h3 class="section-heading">Clear browsing data</h3>
+        <div class="option-row">
+          <label class="option-checkbox">
+            <input type="checkbox" id="clearCookiesCheck" checked />
+            Cookies (signs you out of sites)
+          </label>
+        </div>
+        <div class="option-row">
+          <label class="option-checkbox">
+            <input type="checkbox" id="clearCacheCheck" checked />
+            Cached images and files
+          </label>
+        </div>
+        <div class="option-row">
+          <label class="option-checkbox">
+            <input type="checkbox" id="clearSiteDataCheck" />
+            Other site data (local storage, offline data)
+          </label>
+        </div>
+        <div class="option-row">
+          <button id="clearBrowsingDataBtn" class="danger-btn">Clear selected data</button>
+          <p class="option-hint" id="clearBrowsingStatusText"></p>
+        </div>
+      </div>
     </div>
 
     <!-- Bookmarks -->
@@ -122,17 +148,19 @@
     <!-- Themes -->
     <div class="menu-section" id="section-themes">
       <div class="options-body">
-        <div class="theme-option" data-theme="dark">
-          <div class="theme-swatch theme-swatch-dark"></div>
-          <span>Dark</span>
+        <div class="theme-mode-toggle">
+          <button class="theme-mode-btn active" id="modeDarkBtn" data-mode="dark">Dark</button>
+          <button class="theme-mode-btn" id="modeLightBtn" data-mode="light">Light</button>
         </div>
-        <div class="theme-option" data-theme="light">
-          <div class="theme-swatch theme-swatch-light"></div>
-          <span>Light</span>
-        </div>
-        <div class="theme-option" data-theme="midnight">
-          <div class="theme-swatch theme-swatch-midnight"></div>
-          <span>Midnight Blue</span>
+
+        <div class="theme-swatch-row" id="themeSwatchRow"></div>
+
+        <div class="option-row custom-color-row">
+          <label class="option-label">Custom color</label>
+          <div class="custom-color-picker">
+            <input type="color" id="customColorInput" value="#241b3d" />
+            <span class="option-hint">Pick any color — the whole theme is generated from it.</span>
+          </div>
         </div>
       </div>
     </div>

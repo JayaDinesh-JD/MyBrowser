@@ -21,6 +21,11 @@ const autoResumeDefaultCheck = document.getElementById('autoResumeDefaultCheck')
 const clearCompletedBtn = document.getElementById('clearCompletedBtn');
 const historyList = document.getElementById('historyList');
 const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+const clearCookiesCheck = document.getElementById('clearCookiesCheck');
+const clearCacheCheck = document.getElementById('clearCacheCheck');
+const clearSiteDataCheck = document.getElementById('clearSiteDataCheck');
+const clearBrowsingDataBtn = document.getElementById('clearBrowsingDataBtn');
+const clearBrowsingStatusText = document.getElementById('clearBrowsingStatusText');
 const aboutVersion = document.getElementById('aboutVersion');
 const starBtn = document.getElementById('starBtn');
 const bookmarksBar = document.getElementById('bookmarksBar');
@@ -279,6 +284,7 @@ menuBtn.addEventListener('click', async () => {
   if (menuPanel.classList.contains('open')) {
     const settings = await window.settingsAPI.get();
     applySettingsToUI(settings);
+    loadTheme(settings);
     refreshHistory();
     refreshBookmarksTree();
     refreshProfile();
@@ -294,7 +300,6 @@ function applySettingsToUI(settings) {
   folderPathText.title = settings.defaultDownloadDir || '';
   askEachTimeCheck.checked = !!settings.askEachTime;
   autoResumeDefaultCheck.checked = !!settings.autoResumeDefault;
-  applyTheme(settings.theme || 'dark');
 }
 
 chooseFolderBtn.addEventListener('click', async () => {
@@ -352,23 +357,197 @@ clearHistoryBtn.addEventListener('click', () => {
   refreshHistory();
 });
 
+clearBrowsingDataBtn.addEventListener('click', async () => {
+  clearBrowsingStatusText.textContent = 'Clearing…';
+  const result = await window.browsingAPI.clearData({
+    cookies: clearCookiesCheck.checked,
+    cache: clearCacheCheck.checked,
+    siteData: clearSiteDataCheck.checked
+  });
+  clearBrowsingStatusText.textContent = result.ok
+    ? 'Done.'
+    : `Failed: ${result.error}`;
+});
+
 // ---- Themes section ----
 
-const themeOptions = document.querySelectorAll('.theme-option');
+const modeDarkBtn = document.getElementById('modeDarkBtn');
+const modeLightBtn = document.getElementById('modeLightBtn');
+const themeSwatchRow = document.getElementById('themeSwatchRow');
+const customColorInput = document.getElementById('customColorInput');
 
-function applyTheme(themeName) {
-  document.body.classList.remove('theme-dark', 'theme-light', 'theme-midnight');
-  document.body.classList.add(`theme-${themeName}`);
-  themeOptions.forEach((el) => el.classList.toggle('selected', el.dataset.theme === themeName));
+const DARK_PRESETS = [
+  { name: 'Indigo', hex: '#241b3d' },
+  { name: 'Maroon', hex: '#4a1620' },
+  { name: 'Navy', hex: '#10203f' },
+  { name: 'Forest Green', hex: '#123524' },
+  { name: 'Dark Gray', hex: '#2b2d33' },
+  { name: 'Plum', hex: '#3a1a3f' }
+];
+
+const LIGHT_PRESETS = [
+  { name: 'Light Pink', hex: '#ffe0ea' },
+  { name: 'Coral', hex: '#ffe1da' },
+  { name: 'Mint', hex: '#e0f5e6' },
+  { name: 'Sky Blue', hex: '#dff0ff' },
+  { name: 'Cream', hex: '#faf3e3' },
+  { name: 'Lavender', hex: '#ece2ff' }
+];
+
+let currentThemeMode = 'dark';
+let currentThemeColor = '#241b3d';
+
+// ---- small color-math helpers (no dependency needed) ----
+
+function hexToRgb(hex) {
+  const h = hex.replace('#', '');
+  const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
+  const num = parseInt(full, 16);
+  return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
 }
 
-themeOptions.forEach((el) => {
-  el.addEventListener('click', () => {
-    const theme = el.dataset.theme;
-    applyTheme(theme);
-    window.settingsAPI.set({ theme });
+function rgbToHex({ r, g, b }) {
+  const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+  return '#' + [r, g, b].map((v) => clamp(v).toString(16).padStart(2, '0')).join('');
+}
+
+function mix(hexA, hexB, weight) {
+  const a = hexToRgb(hexA), b = hexToRgb(hexB);
+  return rgbToHex({
+    r: a.r + (b.r - a.r) * weight,
+    g: a.g + (b.g - a.g) * weight,
+    b: a.b + (b.b - a.b) * weight
   });
+}
+
+function rgbToHsl({ r, g, b }) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  let h, s, l = (max + min) / 2;
+  if (max === min) { h = s = 0; }
+  else {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+      case g: h = (b - r) / d + 2; break;
+      default: h = (r - g) / d + 4;
+    }
+    h /= 6;
+  }
+  return { h, s, l };
+}
+
+function hslToRgb({ h, s, l }) {
+  let r, g, b;
+  if (s === 0) { r = g = b = l; }
+  else {
+    const hue2rgb = (p, q, t) => {
+      if (t < 0) t += 1;
+      if (t > 1) t -= 1;
+      if (t < 1 / 6) return p + (q - p) * 6 * t;
+      if (t < 1 / 2) return q;
+      if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+      return p;
+    };
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    const p = 2 * l - q;
+    r = hue2rgb(p, q, h + 1 / 3);
+    g = hue2rgb(p, q, h);
+    b = hue2rgb(p, q, h - 1 / 3);
+  }
+  return { r: r * 255, g: g * 255, b: b * 255 };
+}
+
+// A vivid, "poppy" accent derived from whatever seed color is picked -
+// boosts saturation and sets a consistent lightness so buttons stay legible
+// no matter how dark or pale the chosen seed color is.
+function accentFromSeed(hex) {
+  const hsl = rgbToHsl(hexToRgb(hex));
+  return rgbToHex(hslToRgb({ h: hsl.h, s: Math.max(hsl.s, 0.55), l: 0.62 }));
+}
+
+function applyThemeVars(mode, seedHex) {
+  const accent = accentFromSeed(seedHex);
+  const accentHover = mix(accent, '#ffffff', 0.15);
+
+  const vars = mode === 'light' ? {
+    '--bg-chrome': mix(seedHex, '#ffffff', 0.35),
+    '--bg-chrome-2': mix(seedHex, '#ffffff', 0.15),
+    '--bg-active-tab': mix(seedHex, '#ffffff', 0.55),
+    '--bg-hover': mix(seedHex, '#000000', 0.04),
+    '--text': mix(seedHex, '#000000', 0.8),
+    '--text-dim': mix(seedHex, '#000000', 0.45),
+    '--border': mix(seedHex, '#000000', 0.1),
+    '--accent': accent,
+    '--accent-hover': accentHover,
+    '--accent-text': '#ffffff'
+  } : {
+    '--bg-chrome': mix(seedHex, '#000000', 0.25),
+    '--bg-chrome-2': mix(seedHex, '#000000', 0.05),
+    '--bg-active-tab': mix(seedHex, '#ffffff', 0.1),
+    '--bg-hover': mix(seedHex, '#ffffff', 0.2),
+    '--text': mix(seedHex, '#ffffff', 0.9),
+    '--text-dim': mix(seedHex, '#ffffff', 0.5),
+    '--border': mix(seedHex, '#ffffff', 0.15),
+    '--accent': accent,
+    '--accent-hover': accentHover,
+    '--accent-text': '#ffffff'
+  };
+
+  for (const [k, v] of Object.entries(vars)) document.body.style.setProperty(k, v);
+}
+
+function renderThemeSwatches() {
+  const presets = currentThemeMode === 'light' ? LIGHT_PRESETS : DARK_PRESETS;
+  themeSwatchRow.innerHTML = '';
+  for (const preset of presets) {
+    const wrap = document.createElement('div');
+    const isSelected = preset.hex.toLowerCase() === currentThemeColor.toLowerCase();
+    wrap.innerHTML = `
+      <div class="theme-swatch-circle${isSelected ? ' selected' : ''}" style="background:${preset.hex}" title="${preset.name}">
+        <span class="swatch-check">&#10003;</span>
+      </div>
+      <span class="swatch-label">${preset.name}</span>
+    `;
+    wrap.querySelector('.theme-swatch-circle').addEventListener('click', () => selectTheme(currentThemeMode, preset.hex));
+    themeSwatchRow.appendChild(wrap);
+  }
+}
+
+function selectTheme(mode, hex) {
+  currentThemeMode = mode;
+  currentThemeColor = hex;
+  applyThemeVars(mode, hex);
+  renderThemeSwatches();
+  customColorInput.value = hex;
+  modeDarkBtn.classList.toggle('active', mode === 'dark');
+  modeLightBtn.classList.toggle('active', mode === 'light');
+  window.settingsAPI.set({ themeMode: mode, themeColor: hex });
+}
+
+modeDarkBtn.addEventListener('click', () => selectTheme('dark', DARK_PRESETS[0].hex));
+modeLightBtn.addEventListener('click', () => selectTheme('light', LIGHT_PRESETS[0].hex));
+
+customColorInput.addEventListener('input', (e) => {
+  // Live preview while dragging around the color picker.
+  applyThemeVars(currentThemeMode, e.target.value);
 });
+customColorInput.addEventListener('change', (e) => {
+  currentThemeColor = e.target.value;
+  renderThemeSwatches();
+  window.settingsAPI.set({ themeMode: currentThemeMode, themeColor: currentThemeColor });
+});
+
+function loadTheme(settings) {
+  currentThemeMode = settings.themeMode || 'dark';
+  currentThemeColor = settings.themeColor || DARK_PRESETS[0].hex;
+  applyThemeVars(currentThemeMode, currentThemeColor);
+  renderThemeSwatches();
+  customColorInput.value = currentThemeColor;
+  modeDarkBtn.classList.toggle('active', currentThemeMode === 'dark');
+  modeLightBtn.classList.toggle('active', currentThemeMode === 'light');
+}
 
 // ---- About section ----
 
@@ -538,6 +717,6 @@ syncNowBtn.addEventListener('click', async () => {
 
 // ---------- init ----------
 
-window.settingsAPI.get().then((settings) => applyTheme(settings.theme || 'dark'));
+window.settingsAPI.get().then((settings) => loadTheme(settings));
 refreshBookmarksBar();
 createTab();

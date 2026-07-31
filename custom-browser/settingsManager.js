@@ -11,7 +11,8 @@ class SettingsManager {
       defaultDownloadDir: defaultDownloadsDir,
       askEachTime: true,
       autoResumeDefault: false,
-      theme: 'dark'
+      themeMode: 'dark',
+      themeColor: '#241b3d'
     };
     this._load();
   }
