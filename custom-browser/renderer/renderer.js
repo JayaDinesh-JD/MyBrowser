@@ -46,11 +46,17 @@ const profileName = document.getElementById('profileName');
 const profileEmail = document.getElementById('profileEmail');
 const authErrorText = document.getElementById('authErrorText');
 const syncStatusText = document.getElementById('syncStatusText');
+const pushPanelsCheck = document.getElementById('pushPanelsCheck');
+const wallpaperPathText = document.getElementById('wallpaperPathText');
+const chooseWallpaperBtn = document.getElementById('chooseWallpaperBtn');
+const clearWallpaperBtn = document.getElementById('clearWallpaperBtn');
+const openDevToolsBtn = document.getElementById('openDevToolsBtn');
 
-const NEW_TAB_URL = 'about:blank';
+let pushPanelsEnabled = false;
+let cachedWallpaperPath = null;
 
 const HOME_URL = 'https://www.google.com';
-let tabs = []; // { id, webview, tabEl, title, url }
+let tabs = []; // { id, webview, tabEl, title, url, isNewTabPage }
 let activeTabId = null;
 let tabCounter = 0;
 
@@ -64,8 +70,34 @@ function normalizeUrl(input) {
   return `https://www.google.com/search?q=${encodeURIComponent(trimmed)}`;
 }
 
-function createTab(url = NEW_TAB_URL) {
+// Strip the protocol for display, like most browsers do when the address
+// bar isn't focused (e.g. shows "example.com/page" instead of "https://example.com/page").
+function displayUrl(url) {
+  if (!url) return '';
+  return url.replace(/^https?:\/\//, '');
+}
+
+function toFileUrl(p) {
+  return 'file:///' + p.replace(/\\/g, '/');
+}
+
+// A blank/wallpapered page used for new tabs, built as a data: URL so no
+// extra file needs to ship with the app.
+function buildNewTabHtml() {
+  const bgStyle = cachedWallpaperPath
+    ? `background-image:url('${toFileUrl(cachedWallpaperPath)}');background-size:cover;background-position:center;background-repeat:no-repeat;`
+    : `background:linear-gradient(160deg, ${mix(currentThemeColor || '#241b3d', '#000000', 0.15)}, ${mix(currentThemeColor || '#241b3d', '#000000', 0.5)});`;
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;${bgStyle}}</style></head><body></body></html>`;
+}
+
+function newTabDataUrl() {
+  return 'data:text/html;charset=utf-8,' + encodeURIComponent(buildNewTabHtml());
+}
+
+function createTab(url) {
   const id = `tab-${++tabCounter}`;
+  const isNewTab = !url;
+  const targetUrl = url || newTabDataUrl();
 
   const tabEl = document.createElement('div');
   tabEl.className = 'tab';
@@ -81,29 +113,36 @@ function createTab(url = NEW_TAB_URL) {
   tabstrip.appendChild(tabEl);
 
   const webview = document.createElement('webview');
-  webview.setAttribute('src', url);
+  webview.setAttribute('src', targetUrl);
   webview.setAttribute('partition', 'persist:browsertabs');
   webview.setAttribute('allowpopups', '');
   webviewContainer.appendChild(webview);
 
-  const tab = { id, webview, tabEl, title: 'New Tab', url };
+  const tab = { id, webview, tabEl, title: 'New Tab', url: isNewTab ? '' : targetUrl, isNewTabPage: isNewTab };
   tabs.push(tab);
 
   webview.addEventListener('page-title-updated', (e) => {
+    if (tab.isNewTabPage) return;
     tab.title = e.title || tab.url;
     tabEl.querySelector('.tab-title').textContent = tab.title;
     window.historyAPI.add({ url: tab.url, title: tab.title });
   });
 
   webview.addEventListener('did-navigate', (e) => {
+    if (tab.isNewTabPage) return; // our own blank/wallpaper page loading - not a real navigation
     tab.url = e.url;
-    if (tab.id === activeTabId) addressInput.value = e.url === 'about:blank' ? '' : e.url;
+    if (tab.id === activeTabId && document.activeElement !== addressInput) {
+      addressInput.value = displayUrl(e.url);
+    }
     updateNavButtons();
   });
 
   webview.addEventListener('did-navigate-in-page', (e) => {
+    if (tab.isNewTabPage) return;
     tab.url = e.url;
-    if (tab.id === activeTabId) addressInput.value = e.url;
+    if (tab.id === activeTabId && document.activeElement !== addressInput) {
+      addressInput.value = displayUrl(e.url);
+    }
   });
 
   webview.addEventListener('new-window', (e) => {
@@ -120,7 +159,7 @@ function setActiveTab(id) {
     const isActive = tab.id === id;
     tab.tabEl.classList.toggle('active', isActive);
     tab.webview.classList.toggle('active', isActive);
-    if (isActive) addressInput.value = tab.url === 'about:blank' ? '' : tab.url;
+    if (isActive) addressInput.value = tab.isNewTabPage ? '' : displayUrl(tab.url);
   }
   updateNavButtons();
 }
@@ -167,17 +206,45 @@ addressForm.addEventListener('submit', (e) => {
   const tab = getActiveTab();
   if (!tab) return;
   const target = normalizeUrl(addressInput.value);
+  tab.isNewTabPage = false;
   tab.webview.loadURL(target);
+  addressInput.blur();
+});
+
+addressInput.addEventListener('focus', () => {
+  const tab = getActiveTab();
+  addressInput.value = tab && !tab.isNewTabPage ? tab.url : '';
+  addressInput.select();
+});
+
+addressInput.addEventListener('blur', () => {
+  const tab = getActiveTab();
+  addressInput.value = tab && !tab.isNewTabPage ? displayUrl(tab.url) : '';
+});
+
+window.addEventListener('keydown', (e) => {
+  const isDevToolsShortcut = e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'i');
+  if (isDevToolsShortcut) {
+    e.preventDefault();
+    getActiveTab()?.webview.toggleDevTools();
+  }
 });
 
 // ---------- Downloads panel ----------
 
+function updateContentPush() {
+  const anyPanelOpen = downloadsPanel.classList.contains('open') || menuPanel.classList.contains('open');
+  webviewContainer.classList.toggle('pushed', pushPanelsEnabled && anyPanelOpen);
+}
+
 downloadsBtn.addEventListener('click', () => {
   menuPanel.classList.remove('open');
   downloadsPanel.classList.toggle('open');
+  updateContentPush();
 });
 closeDownloadsBtn.addEventListener('click', () => {
   downloadsPanel.classList.remove('open');
+  updateContentPush();
 });
 
 function formatBytes(n) {
@@ -281,6 +348,7 @@ menuTabs.forEach((tabBtn) => {
 menuBtn.addEventListener('click', async () => {
   downloadsPanel.classList.remove('open');
   menuPanel.classList.toggle('open');
+  updateContentPush();
   if (menuPanel.classList.contains('open')) {
     const settings = await window.settingsAPI.get();
     applySettingsToUI(settings);
@@ -291,7 +359,10 @@ menuBtn.addEventListener('click', async () => {
     refreshAbout();
   }
 });
-closeMenuBtn.addEventListener('click', () => menuPanel.classList.remove('open'));
+closeMenuBtn.addEventListener('click', () => {
+  menuPanel.classList.remove('open');
+  updateContentPush();
+});
 
 // ---- Settings section ----
 
@@ -300,6 +371,13 @@ function applySettingsToUI(settings) {
   folderPathText.title = settings.defaultDownloadDir || '';
   askEachTimeCheck.checked = !!settings.askEachTime;
   autoResumeDefaultCheck.checked = !!settings.autoResumeDefault;
+
+  pushPanelsEnabled = !!settings.pushPanels;
+  pushPanelsCheck.checked = pushPanelsEnabled;
+
+  cachedWallpaperPath = settings.wallpaperPath || null;
+  wallpaperPathText.textContent = cachedWallpaperPath || 'No wallpaper set';
+  wallpaperPathText.title = cachedWallpaperPath || '';
 }
 
 chooseFolderBtn.addEventListener('click', async () => {
@@ -317,6 +395,32 @@ autoResumeDefaultCheck.addEventListener('change', (e) => {
 
 clearCompletedBtn.addEventListener('click', () => {
   window.downloadsAPI.clearCompleted();
+});
+
+pushPanelsCheck.addEventListener('change', (e) => {
+  pushPanelsEnabled = e.target.checked;
+  window.settingsAPI.set({ pushPanels: pushPanelsEnabled });
+  updateContentPush();
+});
+
+chooseWallpaperBtn.addEventListener('click', async () => {
+  const filePath = await window.settingsAPI.chooseWallpaper();
+  if (filePath) {
+    cachedWallpaperPath = filePath;
+    wallpaperPathText.textContent = filePath;
+    wallpaperPathText.title = filePath;
+  }
+});
+
+clearWallpaperBtn.addEventListener('click', async () => {
+  await window.settingsAPI.clearWallpaper();
+  cachedWallpaperPath = null;
+  wallpaperPathText.textContent = 'No wallpaper set';
+  wallpaperPathText.title = '';
+});
+
+openDevToolsBtn.addEventListener('click', () => {
+  getActiveTab()?.webview.toggleDevTools();
 });
 
 // ---- History section ----
@@ -345,7 +449,7 @@ async function refreshHistory() {
     `;
     el.addEventListener('click', () => {
       const tab = getActiveTab();
-      if (tab) tab.webview.loadURL(entry.url);
+      if (tab) { tab.isNewTabPage = false; tab.webview.loadURL(entry.url); }
       menuPanel.classList.remove('open');
     });
     historyList.appendChild(el);
@@ -569,7 +673,7 @@ async function refreshBookmarksBar() {
     chip.title = b.url;
     chip.addEventListener('click', () => {
       const tab = getActiveTab();
-      if (tab) tab.webview.loadURL(b.url);
+      if (tab) { tab.isNewTabPage = false; tab.webview.loadURL(b.url); }
     });
     bookmarksBar.appendChild(chip);
   }
@@ -578,7 +682,7 @@ async function refreshBookmarksBar() {
 
 starBtn.addEventListener('click', async () => {
   const tab = getActiveTab();
-  if (!tab || !tab.url || tab.url === 'about:blank') return;
+  if (!tab || tab.isNewTabPage || !tab.url) return;
 
   const { folders } = await window.bookmarksAPI.getAll();
   bookmarkFolderSelect.innerHTML = `<option value="">Bookmarks bar</option>` +
@@ -645,7 +749,7 @@ function renderBookmarkGroup(name, items, folderId) {
     row.innerHTML = `<span class="bookmark-row-title">${b.title}</span><button class="bookmark-remove-btn" title="Remove">&times;</button>`;
     row.querySelector('.bookmark-row-title').addEventListener('click', () => {
       const tab = getActiveTab();
-      if (tab) tab.webview.loadURL(b.url);
+      if (tab) { tab.isNewTabPage = false; tab.webview.loadURL(b.url); }
       menuPanel.classList.remove('open');
     });
     row.querySelector('.bookmark-remove-btn').addEventListener('click', async (e) => {
@@ -717,6 +821,11 @@ syncNowBtn.addEventListener('click', async () => {
 
 // ---------- init ----------
 
-window.settingsAPI.get().then((settings) => loadTheme(settings));
-refreshBookmarksBar();
-createTab();
+(async () => {
+  const settings = await window.settingsAPI.get();
+  loadTheme(settings);
+  pushPanelsEnabled = !!settings.pushPanels;
+  cachedWallpaperPath = settings.wallpaperPath || null;
+  refreshBookmarksBar();
+  createTab();
+})();

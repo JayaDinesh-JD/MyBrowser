@@ -19,13 +19,19 @@ contextBridge.exposeInMainWorld('downloadsAPI', {
 contextBridge.exposeInMainWorld('settingsAPI', {
   get: () => ipcRenderer.invoke('settings:get'),
   set: (partial) => ipcRenderer.invoke('settings:set', partial),
-  chooseFolder: () => ipcRenderer.invoke('settings:chooseFolder')
+  chooseFolder: () => ipcRenderer.invoke('settings:chooseFolder'),
+  chooseWallpaper: () => ipcRenderer.invoke('settings:chooseWallpaper'),
+  clearWallpaper: () => ipcRenderer.invoke('settings:clearWallpaper')
 });
 
 contextBridge.exposeInMainWorld('historyAPI', {
   add: (entry) => ipcRenderer.send('history:add', entry),
   getAll: () => ipcRenderer.invoke('history:getAll'),
   clear: () => ipcRenderer.send('history:clear')
+});
+
+contextBridge.exposeInMainWorld('browsingAPI', {
+  clearData: (opts) => ipcRenderer.invoke('browsing:clearData', opts)
 });
 
 contextBridge.exposeInMainWorld('bookmarksAPI', {

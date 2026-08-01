@@ -12,7 +12,9 @@ class SettingsManager {
       askEachTime: true,
       autoResumeDefault: false,
       themeMode: 'dark',
-      themeColor: '#241b3d'
+      themeColor: '#241b3d',
+      pushPanels: false,
+      wallpaperPath: null
     };
     this._load();
   }

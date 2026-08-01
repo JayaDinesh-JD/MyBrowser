@@ -22,7 +22,7 @@
 html, body {
   margin: 0;
   height: 100%;
-  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-family: 'Inter', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   background: var(--bg-chrome);
   color: var(--text);
   overflow: hidden;
@@ -183,6 +183,11 @@ input, select {
   position: relative;
   width: 100%;
   height: calc(100% - 112px);
+  transition: width 0.2s var(--ease);
+}
+
+.webview-container.pushed {
+  width: calc(100% - 340px);
 }
 
 webview {
@@ -407,6 +412,16 @@ webview.active { display: flex; }
   color: var(--text-dim);
   margin: 6px 0 0 0;
   line-height: 1.5;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-size: 11px;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
 }
 
 /* ---------- Menu tabs ---------- */

@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8" />
 <title>MyBrowser</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -141,6 +144,29 @@
         <div class="option-row">
           <button id="clearCompletedBtn" class="danger-btn">Clear completed downloads from list</button>
           <p class="option-hint">This only clears the list — it does not delete the downloaded files.</p>
+        </div>
+
+        <div class="option-row">
+          <label class="option-checkbox">
+            <input type="checkbox" id="pushPanelsCheck" />
+            Resize page content instead of overlapping it when a panel is open
+          </label>
+          <p class="option-hint">Off = panels overlay the page (default). On = the page shrinks to make room, like a docked sidebar.</p>
+        </div>
+
+        <div class="option-row">
+          <label class="option-label">New tab wallpaper</label>
+          <div class="folder-picker">
+            <span class="folder-path" id="wallpaperPathText">No wallpaper set</span>
+            <button id="chooseWallpaperBtn">Choose image…</button>
+          </div>
+          <p class="option-hint"><button id="clearWallpaperBtn" class="link-btn">Remove wallpaper</button></p>
+        </div>
+
+        <div class="option-row">
+          <label class="option-label">Developer</label>
+          <button id="openDevToolsBtn">Open DevTools for this tab</button>
+          <p class="option-hint">Shortcut: F12 or Ctrl+Shift+I, on any tab.</p>
         </div>
       </div>
     </div>

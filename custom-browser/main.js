@@ -14,6 +14,7 @@ let historyManager;
 let bookmarkManager;
 let authManager;
 let syncManager;
+let browserTabsSession;
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -42,10 +43,10 @@ function createWindow() {
   downloadManager.setMainWindow(mainWindow);
   downloadManager.attachSession(session.defaultSession);
 
-  // If any <webview> tabs use a partitioned session, attach those too.
-  session.fromPartition('persist:browsertabs').then((s) => {
-    downloadManager.attachSession(s);
-  }).catch(() => {});
+  // <webview> tabs use this partitioned session - attach downloads and keep
+  // a reference so Settings > Clear browsing data can clear it too.
+  browserTabsSession = session.fromPartition('persist:browsertabs');
+  downloadManager.attachSession(browserTabsSession);
 
   mainWindow.on('closed', () => {
     mainWindow = null;
@@ -90,12 +91,45 @@ ipcMain.handle('settings:chooseFolder', async () => {
   settingsManager.set({ defaultDownloadDir: dir });
   return dir;
 });
+ipcMain.handle('settings:chooseWallpaper', async () => {
+  const result = await dialog.showOpenDialog(mainWindow, {
+    properties: ['openFile'],
+    filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'] }]
+  });
+  if (result.canceled || result.filePaths.length === 0) return null;
+  const filePath = result.filePaths[0];
+  settingsManager.set({ wallpaperPath: filePath });
+  return filePath;
+});
+ipcMain.handle('settings:clearWallpaper', () => {
+  settingsManager.set({ wallpaperPath: null });
+  return true;
+});
 
 // ---------- IPC: history ----------
 
 ipcMain.on('history:add', (e, entry) => historyManager.add(entry));
 ipcMain.handle('history:getAll', () => historyManager.getAll());
 ipcMain.on('history:clear', () => historyManager.clear());
+
+ipcMain.handle('browsing:clearData', async (e, opts) => {
+  try {
+    const storages = [];
+    if (opts.cookies) storages.push('cookies');
+    if (opts.siteData) {
+      storages.push('localstorage', 'indexdb', 'websql', 'serviceworkers', 'cachestorage', 'shadercache', 'filesystem', 'appcache');
+    }
+    if (storages.length > 0) {
+      await browserTabsSession.clearStorageData({ storages });
+    }
+    if (opts.cache) {
+      await browserTabsSession.clearCache();
+    }
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
 
 // ---------- IPC: bookmarks ----------
 
