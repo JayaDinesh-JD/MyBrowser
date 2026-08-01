@@ -32,6 +32,14 @@
 
   <div class="bookmarks-bar" id="bookmarksBar"></div>
 
+  <div class="permission-bar" id="permissionBar" hidden>
+    <span id="permissionText"></span>
+    <div class="permission-actions">
+      <button id="permissionBlockBtn">Block</button>
+      <button id="permissionAllowBtn" class="primary-btn">Allow</button>
+    </div>
+  </div>
+
   <div class="bookmark-popover" id="bookmarkPopover" hidden>
     <div class="option-row">
       <label class="option-label">Name</label>
@@ -168,6 +176,12 @@
           <button id="openDevToolsBtn">Open DevTools for this tab</button>
           <p class="option-hint">Shortcut: F12 or Ctrl+Shift+I, on any tab.</p>
         </div>
+
+        <div class="option-row">
+          <label class="option-label">Site permissions</label>
+          <button id="resetPermissionsBtn" class="danger-btn">Reset all site permissions</button>
+          <p class="option-hint">Sites you allowed to use your camera, microphone, or location will ask again next time.</p>
+        </div>
       </div>
     </div>
 
@@ -223,6 +237,23 @@
       </div>
     </div>
   </aside>
+
+  <div class="privacy-overlay" id="privacyOverlay" hidden>
+    <div class="privacy-modal">
+      <h2>Before you start</h2>
+      <div class="privacy-text">
+        <p><strong>This is placeholder text — not a real, reviewed privacy policy.</strong> Replace this section in <code>renderer/index.html</code> (element id <code>privacyOverlay</code>) with your actual policy before sharing this app with anyone else.</p>
+        <p><strong>Data stored on this device:</strong> browsing history, bookmarks, downloads list, and settings are stored locally in this app's data folder and are never sent anywhere unless you use Sync.</p>
+        <p><strong>Data sent elsewhere:</strong> if you sign in with Google and use Sync, your bookmarks and basic profile info (name, email, photo) are sent to and stored on the sync backend server. Nothing is sent unless you sign in.</p>
+        <p><strong>Site permissions:</strong> camera, microphone, and location access are only granted to a website after you explicitly click Allow on that site's request, and can be reset anytime in Settings.</p>
+        <p><strong>Third parties:</strong> websites you visit through this browser have their own separate privacy policies and practices, which this app has no control over.</p>
+      </div>
+      <div class="popover-actions">
+        <button id="privacyDeclineBtn">Quit</button>
+        <button id="privacyAcceptBtn" class="primary-btn">I Agree &amp; Continue</button>
+      </div>
+    </div>
+  </div>
 
   <script src="renderer.js"></script>
 </body>
