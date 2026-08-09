@@ -1,11 +1,13 @@
-const { app, BrowserWindow, session, ipcMain, shell, dialog } = require('electron');
+const { app, BrowserWindow, session, ipcMain, shell, dialog, Menu } = require('electron');
 const path = require('path');
+const crypto = require('crypto');
 const DownloadManager = require('./downloadManager');
 const SettingsManager = require('./settingsManager');
 const HistoryManager = require('./historyManager');
 const BookmarkManager = require('./bookmarkManager');
 const AuthManager = require('./authManager');
 const SyncManager = require('./syncManager');
+const PermissionManager = require('./permissionManager');
 
 let mainWindow;
 let downloadManager;
@@ -15,6 +17,8 @@ let bookmarkManager;
 let authManager;
 let syncManager;
 let browserTabsSession;
+let permissionManager;
+const pendingPermissionRequests = new Map(); // requestId -> Electron's callback
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -28,11 +32,91 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       webviewTag: true,
-      sandbox: false
+      sandbox: true
     }
   });
 
   mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+
+  mainWindow.webContents.on("did-attach-webview", (event, webContents) => {
+    console.log("WEBVIEW ATTACHED");
+
+    webContents.on("context-menu", (event, params) => {
+        console.log("CONTEXT MENU EVENT", params);
+
+        const menu = Menu.buildFromTemplate([
+
+            {
+                label: "Back",
+                enabled: webContents.canGoBack(),
+                click: () => webContents.goBack()
+            },
+
+            {
+                label: "Forward",
+                enabled: webContents.canGoForward(),
+                click: () => webContents.goForward()
+            },
+
+            {
+                label: "Reload",
+                click: () => webContents.reload()
+            },
+
+            { type: "separator" },
+
+            {
+                label: "Copy",
+                role: "copy",
+                enabled: params.editFlags.canCopy
+            },
+
+            {
+                label: "Cut",
+                role: "cut",
+                enabled: params.editFlags.canCut
+            },
+
+            {
+                label: "Paste",
+                role: "paste",
+                enabled: params.editFlags.canPaste
+            },
+
+            { type: "separator" },
+
+            ...(params.linkURL
+                ? [{
+                    label: "Open Link in New Tab",
+                    click: () => {
+                        mainWindow.webContents.send("context-open-link", params.linkURL);
+                    }
+                }]
+                : []),
+
+            ...(params.linkURL
+                ? [{
+                    label: "Copy Link Address",
+                    click: () => {
+                        require("electron").clipboard.writeText(params.linkURL);
+                    }
+                }]
+                : []),
+
+            { type: "separator" },
+
+            {
+                label: "Inspect",
+                click: () => webContents.inspectElement(params.x, params.y)
+            }
+
+        ]);
+
+        menu.popup({ window: mainWindow });
+
+    });
+
+});
 
   settingsManager = new SettingsManager(app.getPath('userData'), app.getPath('downloads'));
   historyManager = new HistoryManager(app.getPath('userData'));
@@ -47,6 +131,45 @@ function createWindow() {
   // a reference so Settings > Clear browsing data can clear it too.
   browserTabsSession = session.fromPartition('persist:browsertabs');
   downloadManager.attachSession(browserTabsSession);
+
+  permissionManager = new PermissionManager(app.getPath('userData'));
+
+  // Permissions that are actually privacy-sensitive get a prompt (and the
+  // choice is remembered per-site, like a real browser). Everything else is
+  // auto-allowed since it's not a meaningful privacy concern (fullscreen
+  // video, pointer lock for games/maps dragging, etc).
+  const PROMPT_PERMISSIONS = ['media', 'geolocation', 'notifications'];
+
+  browserTabsSession.setPermissionRequestHandler((webContents, permission, callback, details) => {
+    if (!PROMPT_PERMISSIONS.includes(permission)) {
+      callback(true);
+      return;
+    }
+
+    let origin;
+    try { origin = new URL(details.requestingUrl).origin; } catch (err) { callback(false); return; }
+
+    const remembered = permissionManager.get(origin, permission);
+    if (typeof remembered === 'boolean') {
+      callback(remembered);
+      return;
+    }
+
+    const requestId = crypto.randomUUID();
+    pendingPermissionRequests.set(requestId, callback);
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('permission:prompt', { requestId, origin, permission });
+    } else {
+      callback(false);
+    }
+  });
+
+  // Keeps navigator.permissions.query() answers consistent with the above.
+  browserTabsSession.setPermissionCheckHandler((webContents, permission, requestingOrigin) => {
+    if (!PROMPT_PERMISSIONS.includes(permission)) return true;
+    const remembered = permissionManager.get(requestingOrigin, permission);
+    return remembered === true;
+  });
 
   mainWindow.on('closed', () => {
     mainWindow = null;
@@ -163,6 +286,21 @@ ipcMain.handle('sync:now', async () => {
   }
 });
 
+// ---------- IPC: permissions ----------
+
+ipcMain.on('permission:respond', (e, { requestId, origin, permission, allow, remember }) => {
+  const callback = pendingPermissionRequests.get(requestId);
+  pendingPermissionRequests.delete(requestId);
+  if (remember) permissionManager.set(origin, permission, allow);
+  if (callback) callback(allow);
+});
+ipcMain.handle('permission:resetAll', () => {
+  permissionManager.resetAll();
+  return true;
+});
+
 // ---------- IPC: window/nav helpers ----------
 
 ipcMain.handle('app:getVersion', () => app.getVersion());
+ipcMain.on('app:quit', () => app.quit());
+

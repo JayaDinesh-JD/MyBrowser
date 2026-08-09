@@ -52,6 +52,41 @@ contextBridge.exposeInMainWorld('syncAPI', {
   now: () => ipcRenderer.invoke('sync:now')
 });
 
+contextBridge.exposeInMainWorld('permissionAPI', {
+  onPrompt: (callback) => {
+    const listener = (event, data) => callback(data);
+    ipcRenderer.on('permission:prompt', listener);
+    return () => ipcRenderer.removeListener('permission:prompt', listener);
+  },
+  respond: (data) => ipcRenderer.send('permission:respond', data),
+  resetAll: () => ipcRenderer.invoke('permission:resetAll')
+});
+
 contextBridge.exposeInMainWorld('appAPI', {
-  getVersion: () => ipcRenderer.invoke('app:getVersion')
+  getVersion: () => ipcRenderer.invoke('app:getVersion'),
+  quit: () => ipcRenderer.send('app:quit')
+});
+
+contextBridge.exposeInMainWorld('contextMenuAPI', {
+    show: (params) => ipcRenderer.send('show-context-menu', params),
+
+    onBack: (callback) => {
+        ipcRenderer.on('context-back', callback);
+    },
+
+    onForward: (callback) => {
+        ipcRenderer.on('context-forward', callback);
+    },
+
+    onReload: (callback) => {
+        ipcRenderer.on('context-reload', callback);
+    },
+
+    onOpenLink: (callback) => {
+        ipcRenderer.on('context-open-link', (event, url) => callback(url));
+    },
+
+    onCopyLink: (callback) => {
+        ipcRenderer.on('context-copy-link', (event, url) => callback(url));
+    }
 });

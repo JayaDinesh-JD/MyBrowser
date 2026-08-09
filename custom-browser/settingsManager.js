@@ -14,7 +14,8 @@ class SettingsManager {
       themeMode: 'dark',
       themeColor: '#241b3d',
       pushPanels: false,
-      wallpaperPath: null
+      wallpaperPath: null,
+      privacyPolicyAccepted: false
     };
     this._load();
   }
